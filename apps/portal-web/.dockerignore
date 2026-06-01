@@ -1,0 +1,9 @@
+.vscode/
+build/
+nginx/
+node_modules/
+.env
+.next/
+public/vnc/
+
+api-routes-schemas.json

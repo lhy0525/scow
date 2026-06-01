@@ -1,0 +1,59 @@
+{
+  "name": "@scow/docs",
+  "version": "1.4.3",
+  "private": true,
+  "scripts": {
+    "docusaurus": "docusaurus",
+    "start": "docusaurus start",
+    "build": "docusaurus build",
+    "swizzle": "docusaurus swizzle",
+    "deploy": "docusaurus deploy",
+    "clear": "docusaurus clear",
+    "serve": "docusaurus serve",
+    "write-translations": "docusaurus write-translations",
+    "write-heading-ids": "docusaurus write-heading-ids",
+    "typecheck": "tsc",
+    "genDocs": "pnpm writeEnvDocs && pnpm writeConfigDocs",
+    "writeEnvDocs": "ts-node tools/envDoc.ts",
+    "writeConfigDocs": "node tools/configDoc.mjs",
+    "lint": "eslint -c ../eslint.config.js ."
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.4.0",
+    "@docusaurus/preset-classic": "3.4.0",
+    "@mdx-js/react": "3.0.0",
+    "clsx": "2.1.1",
+    "prism-react-renderer": "2.2.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "@easyops-cn/docusaurus-search-local": "0.44.2",
+    "eslint": "9.6.0"
+  },
+  "devDependencies": {
+    "@adobe/jsonschema2md": "8.0.2",
+    "@docusaurus/module-type-aliases": "3.4.0",
+    "@scow/config": "workspace:*",
+    "@sinclair/typebox": "0.32.34",
+    "@tsconfig/docusaurus": "2.0.3",
+    "@docusaurus/types": "3.4.0",
+    "@types/react": "18.2.37",
+    "typescript": "5.5.2",
+    "@node-rs/jieba": "1.10.3",
+    "unist-util-visit": "5.0.0"
+  },
+  "browserslist": {
+    "production": [
+      ">0.5%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "volta": {
+    "extends": "../package.json"
+  }
+}

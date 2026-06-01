@@ -1,0 +1,261 @@
+/**
+   * Copyright (c) 2022 Peking University and Peking University Institute for Computing and Digital Economy
+   * OpenSCOW is licensed under Mulan PSL v2.
+   * You can use this software according to the terms and conditions of the Mulan PSL v2.
+   * You may obtain a copy of Mulan PSL v2 at:
+   *          http://license.coscl.org.cn/MulanPSL2
+   * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+   * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+   * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+   * See the Mulan PSL v2 for more details.
+*/
+
+syntax = "proto3";
+
+package scow.server;
+
+import "common/job.proto";
+import "common/money.proto";
+import "common/ended_job.proto";
+import "common/sort_order.proto";
+import "google/protobuf/timestamp.proto";
+import "google/type/date.proto";
+
+message JobFilter {
+  // if neither account_name and user_id is set, query the account from tenant
+  string tenant_name = 1;
+  optional string user_id = 2;
+  optional string account_name = 3;
+  optional google.protobuf.Timestamp job_end_time_start = 4;
+  optional google.protobuf.Timestamp job_end_time_end = 5;
+  optional uint64 job_id = 6;
+  // if length === 0, get from all clusters
+  repeated string clusters = 7;
+  optional uint64 start_bi_job_index = 8;
+}
+
+message GetJobsRequest {
+  JobFilter filter = 1;
+
+  uint32 page = 2;
+
+  // if undefined or 0, page_size is 10
+  optional uint64 page_size = 3;
+
+  enum SortBy {
+    UNKNOWN = 0;
+    ID_JOB = 1;
+    JOB_NAME = 2;
+    ACCOUNT = 3;
+    USER = 4;
+    CLUSTER = 5;
+    PARTITION = 6;
+    QOS = 7;
+    TIME_SUBMIT = 8;
+    TIME_END = 9;
+    PRICE = 10;
+  }
+  optional SortBy sort_by = 4;
+
+  optional common.SortOrder sort_order = 5;
+}
+
+message GetJobsResponse {
+  uint64 total_count = 1;
+  repeated common.JobInfo jobs = 2;
+  common.Money total_account_price = 3;
+  common.Money total_tenant_price = 4;
+}
+
+message ChangeJobPriceRequest {
+  JobFilter filter = 1;
+  optional common.Money account_price = 2;
+  optional common.Money tenant_price = 3;
+  string reason = 4;
+  string operator_id = 5;
+  string ip_address = 6;
+}
+
+// NOT_FOUND: job is not found
+message ChangeJobPriceResponse {
+  uint64 count = 1;
+}
+
+message GetJobByBiJobIndexRequest {
+  string bi_job_index = 1;
+}
+
+// NOT_FOUND: job is not found
+message GetJobByBiJobIndexResponse {
+  common.JobInfo info = 1;
+}
+
+message GetRunningJobsRequest {
+  string cluster = 1;
+  optional string user_id = 2;
+  // if account_name is set, query the account_name
+  // if account is not set and tenant is set, query the tenant
+  optional string tenant_name = 3;
+  optional string account_name = 4;
+  repeated string job_id_list = 5;
+}
+
+message GetRunningJobsResponse {
+  repeated common.RunningJob jobs = 1;
+}
+
+message ChangeJobTimeLimitRequest {
+  string cluster = 1;
+  string job_id = 2;
+  int64 limit_minutes = 3;
+}
+
+// NOT_FOUND: cluster or job_id is not found.
+message ChangeJobTimeLimitResponse {}
+
+message QueryJobTimeLimitRequest {
+  string cluster = 1;
+  string job_id = 2;
+}
+
+message CancelJobRequest {
+  string cluster = 1;
+  string user_id = 2;
+  uint32 job_id = 3;
+}
+
+message CancelJobResponse {}
+
+message GetBillingItemsRequest {
+  // if not specified, return default price items
+  optional string tenant_name = 1;
+  // if true, returns only active billing items
+  // if false, includes history_items
+  bool active_only = 2;
+}
+
+message JobBillingItem {
+  string id = 1;
+  string path = 2;
+  optional string tenant_name = 3;
+  common.Money price = 4;
+  google.protobuf.Timestamp create_time = 5;
+  string amount_strategy = 6;
+}
+
+message GetBillingItemsResponse {
+  repeated JobBillingItem active_items = 1;
+  repeated JobBillingItem history_items = 2;
+}
+
+// NOT_FOUND: cluster or job_id is not found.
+message QueryJobTimeLimitResponse {
+  uint64 limit = 1;
+}
+
+message AddBillingItemRequest {
+  // if not set, add as platform default item
+  optional string tenant_name = 1;
+  string item_id = 2;
+  common.Money price = 3;
+  string amount_strategy = 4;
+  string path = 5;
+  optional string description = 6;
+}
+
+message AddBillingItemResponse {}
+
+message GetMissingDefaultPriceItemsRequest {}
+
+message GetMissingDefaultPriceItemsResponse {
+  repeated string items = 1;
+}
+
+message GetTopSubmitJobUsersRequest {
+  google.protobuf.Timestamp start_time = 1;
+  google.protobuf.Timestamp end_time = 2;
+
+  //需要获取top 多少
+  //如果不传，默认取top10的用户
+  optional uint32 top_rank = 3;
+}
+
+message GetTopSubmitJobUsersResponse {
+  message SubmitJobUser {
+    string user_id = 1;
+    uint32 count = 2;
+  }
+  repeated SubmitJobUser results = 1;
+}
+
+message GetUsersWithMostJobSubmissionsRequest {
+  google.protobuf.Timestamp start_time = 1;
+  google.protobuf.Timestamp end_time = 2;
+
+  //需要获取top 多少
+  //最大为10
+  optional uint32 top_n_users = 3;
+}
+
+message GetUsersWithMostJobSubmissionsResponse {
+  message UserInfo {
+    string user_name = 1;
+    string user_id = 2;
+    uint32 count = 3;
+  }
+  repeated UserInfo results = 1;
+}
+
+message GetNewJobCountRequest {
+  google.protobuf.Timestamp start_time = 1;
+  google.protobuf.Timestamp end_time = 2;
+  // 以什么时区作为统计的基准，如果不传，默认为UTC
+  // 可选时区根据mysql的时区确定，具体可参考：https://dev.mysql.com/doc/refman/8.0/en/time-zone-support.html
+    optional string time_zone = 3;
+}
+
+message GetNewJobCountResponse {
+  message DailyJobCount {
+    google.type.Date date = 1;
+    uint64 count = 2;
+  }
+  repeated DailyJobCount results = 1;
+}
+
+message GetJobTotalCountRequest {
+
+}
+
+message GetJobTotalCountResponse {
+  uint64 count = 1;
+}
+
+service JobService {
+  rpc GetJobs(GetJobsRequest) returns (GetJobsResponse);
+  rpc GetJobByBiJobIndex(GetJobByBiJobIndexRequest) returns (GetJobByBiJobIndexResponse);
+  rpc ChangeJobPrice(ChangeJobPriceRequest) returns (ChangeJobPriceResponse);
+
+  rpc GetRunningJobs(GetRunningJobsRequest) returns (GetRunningJobsResponse);
+
+  rpc ChangeJobTimeLimit(ChangeJobTimeLimitRequest) returns (ChangeJobTimeLimitResponse);
+  rpc QueryJobTimeLimit(QueryJobTimeLimitRequest) returns (QueryJobTimeLimitResponse);
+
+  rpc CancelJob(CancelJobRequest) returns (CancelJobResponse);
+
+  rpc GetBillingItems(GetBillingItemsRequest) returns (GetBillingItemsResponse);
+
+  // ALREADY_EXISTS: item_id already exists
+  // NOT_FOUND: tenant_name is not found
+  // INVALID_ARGUMENT: amount is not valid or path is not valid
+  rpc AddBillingItem(AddBillingItemRequest) returns (AddBillingItemResponse);
+
+  rpc GetMissingDefaultPriceItems(GetMissingDefaultPriceItemsRequest) returns (GetMissingDefaultPriceItemsResponse);
+
+  rpc GetTopSubmitJobUsers(GetTopSubmitJobUsersRequest) returns (GetTopSubmitJobUsersResponse);
+
+  rpc GetUsersWithMostJobSubmissions(GetUsersWithMostJobSubmissionsRequest) returns (GetUsersWithMostJobSubmissionsResponse);
+
+  rpc GetNewJobCount(GetNewJobCountRequest) returns (GetNewJobCountResponse);
+
+  rpc GetJobTotalCount(GetJobTotalCountRequest) returns (GetJobTotalCountResponse);
+}

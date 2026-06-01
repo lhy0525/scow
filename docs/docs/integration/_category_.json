@@ -1,0 +1,8 @@
+{
+  "label": "与OpenSCOW集成",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "description": "介绍如何将您的代码与OpenSCOW集成"
+  }
+}

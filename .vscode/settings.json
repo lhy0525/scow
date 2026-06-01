@@ -1,0 +1,22 @@
+{
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "protoc": {
+    "options": [
+      "--proto_path=./protos"
+    ],
+  },
+  "buf.binaryPath": "node_modules/@bufbuild/buf/bin/buf",
+  "cSpell.words": [
+    "trpc"
+  ],
+  "jest.runMode": "on-demand",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+}

@@ -1,0 +1,46 @@
+/**
+ * Any CSS included here will be global. The classic template
+ * bundles Infima by default. Infima is a CSS framework designed to
+ * work well for content-centric websites.
+ */
+
+/* You can override the default Infima variables here. */
+:root {
+  --ifm-color-primary: #94070A;
+
+  --ifm-color-primary-dark: rgb(241, 168, 63);
+  --ifm-color-primary-darker: rgb(58, 49, 44);
+  --ifm-color-primary-darkest: rgb(94, 74, 68);
+  --ifm-color-primary-light: rgb(241, 168, 63);
+  --ifm-color-primary-lighter: rgb(252, 209, 108);
+  --ifm-color-primary-lightest: rgb(249, 231, 212);
+
+  --ifm-color-success-dark: rgb(241, 168, 63);
+  --ifm-color-success-contrast-background: rgb(249, 231, 212);
+  --ifm-color-success-contrast-foreground: rgb(148, 7, 10);
+  --ifm-alert-background-color-highlight: rgb(252, 209, 108);
+
+
+  --ifm-code-font-size: 95%;
+}
+
+.alert--success {
+  --ifm-alert-background-color-highlight: rgb(252, 209, 180);
+}
+
+.docusaurus-highlight-code-line {
+  background-color: rgba(0, 0, 0, 0.1);
+  display: block;
+  margin: 0 calc(-1 * var(--ifm-pre-padding));
+  padding: 0 var(--ifm-pre-padding);
+}
+
+html[data-theme='dark'] .docusaurus-highlight-code-line {
+  background-color: rgba(29, 29, 29, 0.3);
+}
+
+html[data-theme='dark']  .alert--success {
+  --ifm-alert-background-color: rgb(58, 49, 44);
+  --ifm-color-success-contrast-foreground: rgb(255, 239, 225);
+  --ifm-alert-background-color-highlight: rgb(94, 74, 68);
+}

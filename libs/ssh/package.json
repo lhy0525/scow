@@ -1,0 +1,32 @@
+{
+  "name": "@scow/lib-ssh",
+  "version": "1.0.3",
+  "description": "",
+  "main": "build/index.js",
+  "private": true,
+  "scripts": {
+    "dev": "tsc -p tsconfig.build.json && (concurrently \"tsc -p tsconfig.build.json -w\" \"tsc-alias -p tsconfig.build.json -w\")",
+    "build": "rimraf build && tsc -p tsconfig.build.json",
+    "test": "jest",
+    "lint": "eslint -c ../../eslint.config.js ."
+  },
+  "files": [
+    "build",
+    "!**/*.map"
+  ],
+  "dependencies": {
+    "node-ssh": "13.2.0",
+    "shell-quote": "1.8.1"
+  },
+  "devDependencies": {
+    "@types/shell-quote": "1.7.5",
+    "@types/ssh2": "1.15.0",
+    "ts-log": "2.2.5"
+  },
+  "author": "PKUHPC (https://github.com/PKUHPC)",
+  "license": "Mulan PSL v2",
+  "repository": "https://github.com/PKUHPC/OpenSCOW",
+  "volta": {
+    "extends": "../../package.json"
+  }
+}

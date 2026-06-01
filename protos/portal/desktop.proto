@@ -1,0 +1,102 @@
+/**
+   * Copyright (c) 2022 Peking University and Peking University Institute for Computing and Digital Economy
+   * OpenSCOW is licensed under Mulan PSL v2.
+   * You can use this software according to the terms and conditions of the Mulan PSL v2.
+   * You may obtain a copy of Mulan PSL v2 at:
+   *          http://license.coscl.org.cn/MulanPSL2
+   * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+   * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+   * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+   * See the Mulan PSL v2 for more details.
+*/
+
+syntax = "proto3";
+
+package scow.portal;
+
+import "google/protobuf/timestamp.proto";
+
+message CreateDesktopRequest {
+  string user_id = 1;
+  string cluster = 2;
+  string login_node = 3;
+  string wm = 4;
+  string desktop_name = 5;
+}
+
+// NOT_FOUND: cluster is not found
+// INVALID_ARGUMENT: wm is not valid
+// RESOURCE_EXHAUSTED: too many desktops
+message CreateDesktopResponse {
+  string host = 1;
+  uint32 port = 2;
+  string password = 3;
+}
+
+message KillDesktopRequest {
+  string user_id = 1;
+  string cluster = 2;
+  string login_node = 3;
+  uint32 display_id = 4;
+}
+
+// NOT_FOUND: cluster is not found
+message KillDesktopResponse {}
+
+message ConnectToDesktopRequest {
+  string user_id = 1;
+  string cluster = 2;
+  string login_node = 3;
+  uint32 display_id = 4;
+}
+
+// NOT_FOUND: cluster is not found
+message ConnectToDesktopResponse {
+  string host = 1;
+  uint32 port = 2;
+  string password = 3;
+}
+
+message ListUserDesktopsRequest {
+  string user_id = 1;
+  string cluster = 2;
+  // 不指定login_node则返回该集群下所有login_node的desktop
+  optional string login_node = 3;
+}
+
+message Desktop {
+  uint32 display_id = 1;
+  string desktop_name = 2;
+  string wm = 3;
+  google.protobuf.Timestamp create_time = 4;
+}
+
+message UserDesktops {
+  string host = 1;
+  repeated Desktop desktops = 2;
+}
+
+// NOT_FOUND: cluster is not found
+message ListUserDesktopsResponse {
+  repeated UserDesktops user_desktops = 1;
+}
+
+message ListAvailableWmsRequest {
+  string cluster = 1;
+}
+
+message AvailableWm {
+  string name = 1;
+  string wm = 2;
+}
+message ListAvailableWmsResponse {
+  repeated AvailableWm wms = 1;
+}
+
+service DesktopService {
+  rpc CreateDesktop(CreateDesktopRequest) returns (CreateDesktopResponse);
+  rpc KillDesktop(KillDesktopRequest) returns (KillDesktopResponse);
+  rpc ConnectToDesktop(ConnectToDesktopRequest) returns (ConnectToDesktopResponse);
+  rpc ListUserDesktops(ListUserDesktopsRequest) returns (ListUserDesktopsResponse);
+  rpc ListAvailableWms(ListAvailableWmsRequest) returns (ListAvailableWmsResponse);
+}
