@@ -1,72 +1,111 @@
-# <img src="apps/portal-web/assets/icons/192.png" height="30px" /> OpenSCOW - Super Computing On Web
+# 集群算力网络调度系统
 
-![Docs](https://github.com/PKUHPC/OpenSCOW/actions/workflows/docs.yaml/badge.svg)
-![Build](https://github.com/PKUHPC/OpenSCOW/actions/workflows/test-build-publish.yaml/badge.svg)
-[![codecov](https://codecov.io/gh/PKUHPC/SCOW/branch/master/graph/badge.svg?token=S9JCB2DXML)](https://codecov.io/gh/PKUHPC/SCOW)
+## 项目简介
 
-[English README](./README.en.md)
+集群算力网络调度系统是一套面向高校、科研机构、企业算力中心和多集群管理场景的 Web 化算力资源调度与运营管理平台。系统围绕高性能计算、智能计算和异构算力资源的统一接入、统一认证、统一门户、统一管理与统一审计展开，帮助用户通过浏览器完成资源申请、作业提交、交互式应用访问、文件管理、账户管理和运行状态查看等常见工作。
 
-# 简介
+本项目以 OpenSCOW v1.6.4 为基础进行二次开发，结合本地化部署、业务流程定制、界面品牌化和集群运维管理需求，形成面向实际算力中心使用的二开版本。
 
-为了解决算力中心在建设和运营中广泛存在的运营管理难、用户使用难、资源融合难等问题，降低集群平台软件的建设、管理、使用门槛，我们推出了算力平台系统SCOW（Super Computing On Web）。SCOW可同时纳管基于不同硬件厂商、不同软件栈建设的包括HPC算力和AI算力在内的各类异构算力资源，向用户和管理员提供便捷完整的算力资源管理和使用功能；也可以接入算力网络，实现算力融合。为算力中心提供了更开放、更便捷、更灵活、更高效的运营管理解决方案。
+## 核心能力
 
-SCOW分为开源版的OpenSCOW和[企业版SCOW](https://www.pkuscow.com/enterprise)。
+- 多集群算力资源统一纳管，支持对接 Slurm 等调度系统。
+- Web 门户访问，支持作业提交、作业管理、文件管理和交互式应用。
+- 管理端能力，支持用户、账户、租户、计费、统计和集群运行管理。
+- 统一认证与权限控制，支持结合 LDAP、SSH 等基础设施完成用户身份管理。
+- 审计与日志能力，记录关键操作，便于安全追踪和运维分析。
+- 支持容器化部署，服务组件可通过 Docker / Docker Compose 方式运行。
+- 支持界面、导航、文案、应用入口和集群配置的本地化定制。
 
-OpenSCOW亮点包括：
+## 系统组成
 
-- 图形化界面，使用方便
-- 功能丰富，管理便捷
-- 标准化平台，支持算力融合
-- AI+HPC，超智算融合
-- 快速部署，开箱即用。
+项目采用 monorepo 组织方式，主要模块包括：
 
+- `apps/portal-web`：用户门户前端。
+- `apps/portal-server`：用户门户后端服务。
+- `apps/mis-web`：管理系统前端。
+- `apps/mis-server`：管理系统后端服务。
+- `apps/auth`：统一认证服务。
+- `apps/gateway`：统一网关服务。
+- `apps/audit-server`：审计日志服务。
+- `apps/ai`：智能计算相关功能模块。
+- `apps/cli`：部署、配置和运维命令行工具。
+- `libs/`：公共库、配置解析、协议、认证、SSH、Web 组件等共享代码。
+- `docs/`：部署、配置、使用和二次开发文档。
+- `docker/`：镜像构建和容器启动配置。
 
+## 适用场景
 
-# 演示集群
+- 高校或科研院所超算平台门户建设。
+- 企业内部 HPC / AI 集群统一管理。
+- 多集群算力资源整合与统一调度入口建设。
+- 面向用户的作业提交、交互式应用和文件管理平台。
+- 面向管理员的账户、计费、审计和资源运营管理平台。
 
-我们提供一个完整的使用OpenSCOW管理的slurm超算集群供大家试用，请访问 https://hpc.pku.edu.cn/demo/scow 。
+## 部署要求
 
-用户名和密码信息：
+生产环境部署前，需要准备以下基础环境：
 
-| 用户类型   | 用户名       | 密码         |
-| ---------- | ------------ | ------------ |
-| 普通用户   | `demo_user`  | `demo_user`  |
-| 管理员用户 | `demo_admin` | `demo_admin` |
+- 已可用的 Slurm 集群，并启用 Accounting。
+- 集群节点具备统一用户体系，推荐接入 LDAP。
+- 服务节点与登录节点、管理节点、计算节点网络可达。
+- 服务节点可通过 SSH 访问集群登录节点。
+- 登录节点和计算节点按需安装 TurboVNC、桌面环境及交互式应用运行环境。
+- 服务节点安装 Docker 和 Docker Compose。
 
-访问[文档](https://pkuhpc.github.io/OpenSCOW/docs/info#%E4%BD%93%E9%AA%8C%E7%8E%AF%E5%A2%83)以了解更多关于这个演示集群的信息。
+## 快速构建
 
+构建生产镜像：
 
+```bash
+docker build -f docker/Dockerfile.scow -t cluster-computing-scheduler .
+```
 
-# 更多OpenSCOW相关信息
+或使用项目脚本：
 
-- 教程：我们提供了简单和直观的教程，方便您在最短时间内了解如何使用OpenSCOW、提交超算和智算作业、训练大模型等。请访问：[SCOW Tutorial](https://www.pkuscow.com/tutorial/scow/)
-- 文档：关于项目的更多信息，包括如何部署OpenSCOW，请参考[文档](https://pkuhpc.github.io/OpenSCOW)。
-- 贡献：请参考[贡献指南](https://pkuhpc.github.io/OpenSCOW/docs/contribution)来了解如何参与OpenSCOW的开发。
-- 授权协议：OpenSCOW 使用 [木兰宽松许可证, 第2版](http://license.coscl.org.cn/MulanPSL2) 开源协议。
+```bash
+pnpm build:images
+```
 
+## 本地开发
 
+安装依赖：
 
-# 企业版SCOW
+```bash
+pnpm install
+```
 
-为了满足用户的强烈需求，我们还推出了企业版SCOW。除了包含完整的OpenSCOW功能以外，企业版SCOW提供面向企业级应用场景的scowd性能增强组件，高等级的原厂企业级服务，以及更多可选功能（站内信、消息中心、操作管理、存储管理、资源管理、资源权限管理、论文成果管理、更丰富的账单、优化的文件传输等），同时提供SCOW最佳运营实践，有效助力算力中心快速构建并运营自己的算力资源。
+启动开发依赖环境：
 
-获取更多企业版信息请访问 ：https://www.pkuscow.com/enterprise
+```bash
+pnpm devenv
+```
 
-如果对企业版SCOW感兴趣，欢迎联系[service@csjstt.com](mailto:service@csjstt.com) 或加入技术交流群（见本文最后）。
+构建项目：
 
+```bash
+pnpm build
+```
 
+运行测试：
 
-# 其他相关产品
+```bash
+pnpm test
+```
 
-除了OpenSCOW和企业版SCOW，我们还推出了其他相关产品。
+## 二开版本说明
 
-- 鹤思（CraneSched）智能调度系统产品：https://github.com/PKUHPC/CraneSched
-- ShadowDesk远程桌面（高性能的远程桌面解决方案）：https://www.pkuscow.com/shadowdesk
+- 项目名称：集群算力网络调度系统
+- 二开版本：V1.0
+- 上游基础版本：OpenSCOW v1.6.4
+- 本地基线标记：`openscow-v1.6.4-baseline`
+- 二开分支：`secondary-dev-v1.0`
 
+## 开源与版权说明
 
+本项目基于 OpenSCOW v1.6.4 进行二次开发。OpenSCOW 原项目由 Peking University and Peking University Institute for Computing and Digital Economy 等贡献者维护，并采用 Mulan PSL v2 开源许可证。
 
-# 欢迎联系SCOW团队
+本项目在遵循原开源许可证要求的基础上，对系统名称、部署配置、业务流程、界面展示和本地化能力进行二次开发与集成。使用、分发或继续开发本项目时，应同时遵守原项目许可证及本项目相关授权要求。
 
-欢迎通过邮件[service@csjstt.com](mailto:service@csjstt.com) 或扫码加入技术交流群（见下面的微信二维码）联系我们。
+## 许可证
 
-![SCOW技术交流群二维码](docs/static/img/scow_qrcode.png)
+原始 OpenSCOW 代码遵循 Mulan PSL v2。二次开发新增内容的授权方式以项目实际发布说明或权利人声明为准。
